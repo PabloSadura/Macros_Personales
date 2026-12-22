@@ -34,6 +34,7 @@ img{max-width:60px;border-radius:6px}li{margin:6px 0}
 <div class="card"><b>Actividad</b>
 <input id="an" placeholder="Actividad"><input id="ak" type="number" placeholder="Calorías quemadas">
 <button onclick="addAct()">Agregar actividad</button><ul id="la"></ul></div>
+<button class="s" onclick="resetDia()">Reiniciar el día</button>
 <script>
 const $=i=>document.getElementById(i),hoy=new Date().toDateString();
 let S=JSON.parse(localStorage.getItem('macros')||'{}');
@@ -51,6 +52,8 @@ $('tot').innerHTML='Calorías: '+k+' / '+(o.kcal+q)+' (actividad +'+q+')<br>Prot
 $('bc').style.width=Math.min(100,k*100/(o.kcal+q))+'%';$('bp').style.width=Math.min(100,p*100/o.prot)+'%';
 $('lista').innerHTML=S.m.map((x,i)=>'<li>'+(x.img?'<img src="'+x.img+'"> ':'')+x.n+' · '+x.k+' kcal · P'+x.p+' C'+x.c+' G'+x.g+' <a href="#" onclick="del('+i+');return false">borrar</a></li>').join('');
 $('la').innerHTML=S.a.map(x=>'<li>'+x.n+' · '+x.k+' kcal</li>').join('')}
+function resetDia(){if(confirm('¿Reiniciar el día?')){S.m=[];S.a=[];save()}}
+document.addEventListener('visibilitychange',()=>{if(S.dia!==new Date().toDateString()){S={dia:new Date().toDateString(),m:[],a:[],obj:S.obj};save()}});
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
