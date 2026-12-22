@@ -55,6 +55,9 @@ $('lista').innerHTML=S.m.map((x,i)=>'<li>'+(x.img?'<img src="'+x.img+'"> ':'')+x
 $('la').innerHTML=S.a.map(x=>'<li>'+x.n+' · '+x.k+' kcal</li>').join('')}
 function resetDia(){if(confirm('¿Reiniciar el día?')){S.m=[];S.a=[];save()}}
 document.addEventListener('visibilitychange',()=>{if(S.dia!==new Date().toDateString()){S={dia:new Date().toDateString(),m:[],a:[],obj:S.obj};save()}});
+const D=JSON.parse(localStorage.getItem('datos')||'{}');
+['sexo','edad','alt','peso','def','act'].forEach(i=>{if(D[i])$(i).value=D[i];$(i).addEventListener('input',()=>{D[i]=$(i).value;localStorage.setItem('datos',JSON.stringify(D));calc()})});
+calc();
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
