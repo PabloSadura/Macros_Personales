@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b7f5c">
+<title>Macros</title>
+<style>
+body{font-family:sans-serif;margin:0;padding:16px;background:#f4f6f5}
+h2{color:#1b7f5c}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px}
+input,select,button{width:100%;padding:10px;margin:4px 0;font-size:16px;box-sizing:border-box}
+button{background:#1b7f5c;color:#fff;border:0;border-radius:8px}
+.bar{background:#ddd;border-radius:6px;height:12px}.bar div{background:#1b7f5c;height:12px;border-radius:6px}
+img{max-width:60px;border-radius:6px}li{margin:6px 0}
+</style></head><body>
+<h2>Mis macros</h2>
+<div class="card"><b>Mis datos</b>
+<select id="sexo"><option value="5">Hombre</option><option value="-161">Mujer</option></select>
+<input id="edad" type="number" placeholder="Edad" value="40">
+<input id="alt" type="number" placeholder="Altura cm" value="183">
+<input id="peso" type="number" placeholder="Peso kg" value="94">
+<select id="act"><option value="1.2">Sedentario</option><option value="1.375" selected>Pesas 2 o 3 veces por semana</option><option value="1.55">Activo</option></select>
+<input id="def" type="number" placeholder="Déficit diario" value="900">
+<button onclick="calc()">Calcular</button>
+<p id="res"></p></div>
+<div class="card"><b>Hoy</b>
+<p id="tot"></p>
+<div class="bar"><div id="bc" style="width:0"></div></div>
+<div class="bar" style="margin-top:6px"><div id="bp" style="width:0"></div></div></div>
+<div class="card"><b>Agregar comida</b>
+<input type="file" id="foto" accept="image/*" capture="environment">
+<input id="n" placeholder="Comida"><input id="k" type="number" placeholder="Calorías">
+<input id="p" type="number" placeholder="Proteínas g"><input id="c" type="number" placeholder="Carbos g"><input id="g" type="number" placeholder="Grasas g">
+<button onclick="add()">Agregar</button><ul id="lista" style="padding:0;list-style:none"></ul></div>
+<div class="card"><b>Actividad</b>
+<input id="an" placeholder="Actividad"><input id="ak" type="number" placeholder="Calorías quemadas">
+<button onclick="addAct()">Agregar actividad</button><ul id="la"></ul></div>
+<script>
+const $=i=>document.getElementById(i),hoy=new Date().toDateString();
+let S=JSON.parse(localStorage.getItem('macros')||'{}');
+if(S.dia!==hoy)S={dia:hoy,m:[],a:[],obj:S.obj};
+function save(){localStorage.setItem('macros',JSON.stringify(S));draw()}
+function calc(){const bmr=10*$('peso').value+6.25*$('alt').value-5*$('edad').value+Number($('sexo').value);
+const man=Math.round(bmr*$('act').value),kcal=Math.max(man-$('def').value,Math.round(bmr*0.85)),prot=Math.round($('peso').value*1.9);
+S.obj={man,kcal,prot};$('res').innerHTML='Mantenimiento: '+man+' kcal<br>Objetivo: '+kcal+' kcal<br>Proteínas: '+prot+' g';save()}
+function add(){const f=$('foto').files[0];const go=img=>{S.m.push({n:$('n').value,k:+$('k').value,p:+$('p').value,c:+$('c').value,g:+$('g').value,img});save()};
+if(f){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const cv=document.createElement('canvas');cv.width=120;cv.height=120*i.height/i.width;cv.getContext('2d').drawImage(i,0,0,cv.width,cv.height);go(cv.toDataURL('image/jpeg',.6))};i.src=r.result};r.readAsDataURL(f)}else go('')}
+function addAct(){S.a.push({n:$('an').value,k:+$('ak').value});save()}
+function del(i){S.m.splice(i,1);save()}
+function draw(){const o=S.obj||{kcal:1700,prot:180};const k=S.m.reduce((s,x)=>s+x.k,0),p=S.m.reduce((s,x)=>s+x.p,0),q=S.a.reduce((s,x)=>s+x.k,0);
+$('tot').innerHTML='Calorías: '+k+' / '+(o.kcal+q)+' (actividad +'+q+')<br>Proteínas: '+p+' / '+o.prot+' g';
+$('bc').style.width=Math.min(100,k*100/(o.kcal+q))+'%';$('bp').style.width=Math.min(100,p*100/o.prot)+'%';
+$('lista').innerHTML=S.m.map((x,i)=>'<li>'+(x.img?'<img src="'+x.img+'"> ':'')+x.n+' · '+x.k+' kcal · P'+x.p+' C'+x.c+' G'+x.g+' <a href="#" onclick="del('+i+');return false">borrar</a></li>').join('');
+$('la').innerHTML=S.a.map(x=>'<li>'+x.n+' · '+x.k+' kcal</li>').join('')}
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
