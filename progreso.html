@@ -3,32 +3,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Progreso</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#eef2f0}
-h2{color:#1b7f5c}select{width:100%;padding:11px;font-size:16px;border-radius:10px}
-.card{background:#fff;border-radius:16px;padding:12px;margin-top:12px}svg{width:100%;height:auto}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#eef2f0;color:#1d2b25}
+header{background:#1b7f5c;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header a{color:#fff;background:#14614a;padding:8px 12px;border-radius:20px;text-decoration:none;font-size:14px;margin-left:6px}
+main{padding:14px}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0001}
+select{width:100%;padding:12px;font-size:16px;border:1px solid #ccd;border-radius:10px;background:#fff}
+svg{width:100%;height:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stats div{background:#eef2f0;border-radius:12px;padding:10px}
+.stats b{display:block;font-size:20px;color:#1b7f5c}
+.stats span{font-size:12px;color:#566}
 </style></head><body>
-<a href="rutina.html">Volver a la rutina</a>
-<h2>Mi progreso</h2>
-<select id="sel" onchange="draw()"></select>
-<div class="card"><svg id="svg" viewBox="0 0 320 200"></svg><p id="info"></p></div>
+<header><b>Mi progreso</b><span><a href="index.html">Macros</a><a href="rutina.html">Rutina</a></span></header>
+<main>
+<select id="sel" onchange="dibujar()"></select>
+<div class="card"><svg id="svg" viewBox="0 0 320 210"></svg></div>
+<div class="card"><div class="stats" id="stats"></div><p id="info"></p></div>
+</main>
 <script>
-const H=JSON.parse(localStorage.getItem('historial')||'[]');
 const $=i=>document.getElementById(i);
+const H=JSON.parse(localStorage.getItem('historial')||'[]');
 const grupos=[...new Set(H.map(x=>x.g))],ejs=[...new Set(H.map(x=>x.e))];
-$('sel').innerHTML=grupos.map(g=>'<option value="g:'+g+'">Músculo: '+g+'</option>').join('')+ejs.map(e=>'<option value="e:'+e+'">'+e+'</option>').join('');
-function draw(){
+$('sel').innerHTML=H.length?'<optgroup label="Por músculo">'+grupos.map(g=>'<option value="g:'+g+'">'+g+'</option>').join('')+'</optgroup><optgroup label="Por ejercicio">'+ejs.map(e=>'<option value="e:'+e+'">'+e+'</option>').join('')+'</optgroup>':'<option>Sin datos todavía</option>';
+function dibujar(){
+const s=$('svg');
+if(!H.length){s.innerHTML='<text x="20" y="100" font-size="12">Todavía no hay datos. Guardá una sesión en la rutina.</text>';$('stats').innerHTML='';$('info').textContent='';return}
 const t=$('sel').value.slice(0,1),n=$('sel').value.slice(2);
 const m={};H.filter(x=>x[t]===n).forEach(x=>{m[x.f]=Math.max(m[x.f]||0,x.w)});
-const d=Object.keys(m).sort(),v=d.map(k=>m[k]),s=$('svg');
-if(!d.length){s.innerHTML='<text x="20" y="100" font-size="12">Todavía no hay datos. Guardá una sesión en la rutina.</text>';$('info').textContent='';return}
+const d=Object.keys(m).sort(),v=d.map(k=>m[k]);
 const mn=Math.min(...v)-2.5,mx=Math.max(...v)+2.5;
-const X=i=>d.length>1?30+i*(270/(d.length-1)):165,Y=w=>170-(w-mn)/(mx-mn)*140;
-let h='<line x1="30" y1="170" x2="300" y2="170" stroke="#ccd"/><line x1="30" y1="20" x2="30" y2="170" stroke="#ccd"/>';
-h+='<polyline fill="none" stroke="#1b7f5c" stroke-width="3" points="'+v.map((w,i)=>X(i)+','+Y(w)).join(' ')+'"/>';
-h+=v.map((w,i)=>'<circle cx="'+X(i)+'" cy="'+Y(w)+'" r="4" fill="#1b7f5c"/><text x="'+X(i)+'" y="'+(Y(w)-8)+'" font-size="10" text-anchor="middle">'+w+'</text>').join('');
-h+=d.map((k,i)=>'<text x="'+X(i)+'" y="188" font-size="9" text-anchor="middle">'+k.slice(5)+'</text>').join('');
+const X=i=>d.length>1?40+i*(260/(d.length-1)):170,Y=w=>175-(w-mn)/(mx-mn)*140;
+let h='';
+for(let k=0;k<=3;k++){const w=mn+(mx-mn)*k/3,y=Y(w);h+='<line x1="40" y1="'+y+'" x2="300" y2="'+y+'" stroke="#e3e9e6"/><text x="34" y="'+(y+3)+'" font-size="9" text-anchor="end" fill="#566">'+w.toFixed(1)+'</text>'}
+h+='<polyline fill="none" stroke="#1b7f5c" stroke-width="3" stroke-linejoin="round" points="'+v.map((w,i)=>X(i)+','+Y(w)).join(' ')+'"/>';
+h+=v.map((w,i)=>'<circle cx="'+X(i)+'" cy="'+Y(w)+'" r="4.5" fill="#1b7f5c"/><text x="'+X(i)+'" y="'+(Y(w)-9)+'" font-size="10" text-anchor="middle">'+w+'</text>').join('');
+h+=d.map((k,i)=>'<text x="'+X(i)+'" y="198" font-size="9" text-anchor="middle" fill="#566">'+k.slice(5)+'</text>').join('');
 s.innerHTML=h;
 const dif=v[v.length-1]-v[0];
-$('info').textContent='Empezaste en '+v[0]+' kg y ahora estás en '+v[v.length-1]+' kg ('+(dif>=0?'+':'')+dif+' kg).'}
-draw();
+$('stats').innerHTML='<div><b>'+v[0]+' kg</b><span>Inicial</span></div><div><b>'+v[v.length-1]+' kg</b><span>Actual</span></div><div><b>'+Math.max(...v)+' kg</b><span>Mejor marca</span></div>';
+$('info').textContent=d.length+' sesiones registradas. '+(dif>0?'Subiste '+dif+' kg desde que empezaste.':dif<0?'Bajaste '+Math.abs(dif)+' kg desde que empezaste.':'Mismo peso desde que empezaste.');
+}
+dibujar();
 </script></body></html>
