@@ -5,59 +5,78 @@
 <meta name="theme-color" content="#1b7f5c">
 <title>Macros</title>
 <style>
-body{font-family:sans-serif;margin:0;padding:16px;background:#f4f6f5}
-h2{color:#1b7f5c}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px}
-input,select,button{width:100%;padding:10px;margin:4px 0;font-size:16px;box-sizing:border-box}
-button{background:#1b7f5c;color:#fff;border:0;border-radius:8px}
-.bar{background:#ddd;border-radius:6px;height:12px}.bar div{background:#1b7f5c;height:12px;border-radius:6px}
-img{max-width:60px;border-radius:6px}li{margin:6px 0}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#eef2f0;color:#1d2b25}
+header{background:#1b7f5c;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+header a{color:#fff;background:#14614a;padding:8px 12px;border-radius:20px;text-decoration:none;font-size:14px}
+main{padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0001}
+h3{margin:0 0 10px}input,select,button{width:100%;padding:11px;margin:4px 0;font-size:16px;border:1px solid #ccd;border-radius:10px}
+button{background:#1b7f5c;color:#fff;border:0}button.s{background:#e3e9e6;color:#1d2b25}
+.ring{display:flex;align-items:center;gap:16px}.ring svg{width:130px;height:130px;flex:none}
+.big{font-size:30px;font-weight:700}.lbl{font-size:13px;color:#566}
+.bar{background:#e3e9e6;border-radius:8px;height:14px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.row{display:flex;justify-content:space-between;font-size:14px}
+li{list-style:none;padding:8px 0;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center}ul{padding:0;margin:0}
+li img{width:46px;height:46px;object-fit:cover;border-radius:8px}li span{flex:1;font-size:14px}li a{color:#c33}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style></head><body>
-<h2>Mis macros</h2>
+<header><b>Mis macros</b>
 <a href="rutina.html">Ir a mi rutina</a>
-<div class="card"><b>Mis datos</b>
-<select id="sexo"><option value="5">Hombre</option><option value="-161">Mujer</option></select>
-<input id="edad" type="number" placeholder="Edad" value="40">
-<input id="alt" type="number" placeholder="Altura cm" value="183">
-<input id="peso" type="number" placeholder="Peso kg" value="94">
-<select id="act"><option value="1.2">Sedentario</option><option value="1.375" selected>Pesas 2 o 3 veces por semana</option><option value="1.55">Activo</option></select>
-<input id="def" type="number" placeholder="Déficit diario" value="900">
-<button onclick="calc()">Calcular</button>
-<p id="res"></p></div>
-<div class="card"><b>Hoy</b>
-<p id="tot"></p>
-<div class="bar"><div id="bc" style="width:0"></div></div>
-<div class="bar" style="margin-top:6px"><div id="bp" style="width:0"></div></div></div>
-<div class="card"><b>Agregar comida</b>
+</header>
+<main>
+<div class="card"><div class="ring">
+<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#e3e9e6" stroke-width="14"/>
+<circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#1b7f5c" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .6s"/></svg>
+<div>
+  <div class="lbl">Te quedan</div>
+  <div class="big" id="quedan">0</div>
+  <div class="lbl">kcal de <span id="presu">0</span></div>
+</div>
+</div>
+</div>
+<div class="card"><h3>Hoy</h3>
+<div class="row"><span>Proteínas</span><span id="tp"></span></div><div class="bar"><i id="bp" style="background:#1b7f5c"></i></div>
+<div class="row"><span>Carbohidratos</span><span id="tc"></span></div><div class="bar"><i id="bc" style="background:#e0a030"></i></div>
+<div class="row"><span>Grasas</span><span id="tg"></span></div><div class="bar"><i id="bg" style="background:#d0604a"></i></div>
+<div class="row"><span>Actividad quemada</span><span id="tq"></span></div><div class="bar"><i id="bq" style="background:#3a7bd5"></i></div></div>
+<div class="card"><h3>Agregar comida</h3>
 <input type="file" id="foto" accept="image/*" capture="environment">
-<input id="n" placeholder="Comida"><input id="k" type="number" placeholder="Calorías">
-<input id="p" type="number" placeholder="Proteínas g"><input id="c" type="number" placeholder="Carbos g"><input id="g" type="number" placeholder="Grasas g">
-<button onclick="add()">Agregar</button><ul id="lista" style="padding:0;list-style:none"></ul></div>
-<div class="card"><b>Actividad</b>
-<input id="an" placeholder="Actividad"><input id="ak" type="number" placeholder="Calorías quemadas">
-<button onclick="addAct()">Agregar actividad</button><ul id="la"></ul></div>
-<button class="s" onclick="resetDia()">Reiniciar el día</button>
+<input id="n" placeholder="Comida"><div class="g"><input id="k" type="number" placeholder="Calorías"><input id="p" type="number" placeholder="Prote g"><input id="c" type="number" placeholder="Carbos g"><input id="g" type="number" placeholder="Grasas g"></div>
+<button onclick="add()">Agregar</button><ul id="lista"></ul></div>
+<div class="card"><h3>Agregar actividad</h3>
+<input id="an" placeholder="Actividad (ej. gimnasio)"><input id="ak" type="number" placeholder="Calorías que marcó el reloj">
+<button onclick="addAct()">Sumar actividad</button><ul id="la"></ul></div>
+<div class="card"><h3>Mis datos</h3>
+<select id="sexo"><option value="5">Hombre</option><option value="-161">Mujer</option></select>
+<div class="g"><input id="edad" type="number" placeholder="Edad" value="40"><input id="alt" type="number" placeholder="Altura cm" value="183"><input id="peso" type="number" placeholder="Peso kg" value="94"><input id="def" type="number" placeholder="Déficit" value="900"></div>
+<select id="act"><option value="1.2">Sedentario</option><option value="1.375" selected>Pesas 2 o 3 veces por semana</option><option value="1.55">Activo</option></select>
+<button class="s" onclick="calc()">Calcular mis objetivos</button><p id="res" class="lbl"></p></div>
+</main>
 <script>
 const $=i=>document.getElementById(i),hoy=new Date().toDateString();
-let S=JSON.parse(localStorage.getItem('macros')||'{}');
+let S=JSON.parse(localStorage.getItem('macros2')||'{}');
 if(S.dia!==hoy)S={dia:hoy,m:[],a:[],obj:S.obj};
-function save(){localStorage.setItem('macros',JSON.stringify(S));draw()}
+function save(){localStorage.setItem('macros2',JSON.stringify(S));draw()}
 function calc(){const bmr=10*$('peso').value+6.25*$('alt').value-5*$('edad').value+Number($('sexo').value);
-const man=Math.round(bmr*$('act').value),kcal=Math.max(man-$('def').value,Math.round(bmr*0.85)),prot=Math.round($('peso').value*1.9);
-S.obj={man,kcal,prot};$('res').innerHTML='Mantenimiento: '+man+' kcal<br>Objetivo: '+kcal+' kcal<br>Proteínas: '+prot+' g';save()}
-function add(){const f=$('foto').files[0];const go=img=>{S.m.push({n:$('n').value,k:+$('k').value,p:+$('p').value,c:+$('c').value,g:+$('g').value,img});save()};
+const man=Math.round(bmr*$('act').value),kcal=Math.max(man-$('def').value,Math.round(bmr*0.85)),prot=Math.round($('peso').value*1.9),gr=Math.round(kcal*0.25/9),ch=Math.round((kcal-prot*4-gr*9)/4);
+S.obj={man,kcal,prot,gr,ch};$('res').innerHTML='Mantenimiento '+man+' kcal. Objetivo '+kcal+' kcal, proteínas '+prot+' g, carbos '+ch+' g, grasas '+gr+' g.';save()}
+function add(){const f=$('foto').files[0];const go=img=>{S.m.push({n:$('n').value||'Comida',k:+$('k').value,p:+$('p').value,c:+$('c').value,g:+$('g').value,img});['n','k','p','c','g','foto'].forEach(i=>$(i).value='');save()};
 if(f){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const cv=document.createElement('canvas');cv.width=120;cv.height=120*i.height/i.width;cv.getContext('2d').drawImage(i,0,0,cv.width,cv.height);go(cv.toDataURL('image/jpeg',.6))};i.src=r.result};r.readAsDataURL(f)}else go('')}
-function addAct(){S.a.push({n:$('an').value,k:+$('ak').value});save()}
-function del(i){S.m.splice(i,1);save()}
-function draw(){const o=S.obj||{kcal:1700,prot:180};const k=S.m.reduce((s,x)=>s+x.k,0),p=S.m.reduce((s,x)=>s+x.p,0),q=S.a.reduce((s,x)=>s+x.k,0);
-$('tot').innerHTML='Calorías: '+k+' / '+(o.kcal+q)+' (actividad +'+q+')<br>Proteínas: '+p+' / '+o.prot+' g';
-$('bc').style.width=Math.min(100,k*100/(o.kcal+q))+'%';$('bp').style.width=Math.min(100,p*100/o.prot)+'%';
-$('lista').innerHTML=S.m.map((x,i)=>'<li>'+(x.img?'<img src="'+x.img+'"> ':'')+x.n+' · '+x.k+' kcal · P'+x.p+' C'+x.c+' G'+x.g+' <a href="#" onclick="del('+i+');return false">borrar</a></li>').join('');
-$('la').innerHTML=S.a.map(x=>'<li>'+x.n+' · '+x.k+' kcal</li>').join('')}
-function resetDia(){if(confirm('¿Reiniciar el día?')){S.m=[];S.a=[];save()}}
-document.addEventListener('visibilitychange',()=>{if(S.dia!==new Date().toDateString()){S={dia:new Date().toDateString(),m:[],a:[],obj:S.obj};save()}});
-const D=JSON.parse(localStorage.getItem('datos')||'{}');
+function addAct(){S.a.push({n:$('an').value||'Actividad',k:+$('ak').value});$('an').value=$('ak').value='';save()}
+function del(i){S.m.splice(i,1);save()}function delA(i){S.a.splice(i,1);save()}
+function pct(a,b){return Math.min(100,b?a*100/b:0)+'%'}
+function draw(){const o=S.obj||{kcal:1700,prot:180,gr:47,ch:170};const sum=k=>S.m.reduce((s,x)=>s+x[k],0);
+const k=sum('k'),q=S.a.reduce((s,x)=>s+x.k,0),presu=o.kcal+q,quedan=presu-k;
+$('quedan').textContent=quedan;$('presu').textContent=presu;
+$('arc').style.strokeDashoffset=314-314*Math.min(1,Math.max(0,k/presu));$('arc').style.stroke=quedan<0?'#d0604a':'#1b7f5c';
+$('tp').textContent=sum('p')+' / '+o.prot+' g';$('bp').style.width=pct(sum('p'),o.prot);
+$('tc').textContent=sum('c')+' / '+o.ch+' g';$('bc').style.width=pct(sum('c'),o.ch);
+$('tg').textContent=sum('g')+' / '+o.gr+' g';$('bg').style.width=pct(sum('g'),o.gr);
+$('tq').textContent=q+' kcal';$('bq').style.width=pct(q,500);
+$('lista').innerHTML=S.m.map((x,i)=>'<li>'+(x.img?'<img src="'+x.img+'">':'')+'<span><b>'+x.n+'</b><br>'+x.k+' kcal · P'+x.p+' C'+x.c+' G'+x.g+'</span><a href="#" onclick="del('+i+');return false">borrar</a></li>').join('');
+$('la').innerHTML=S.a.map((x,i)=>'<li><span><b>'+x.n+'</b><br>+'+x.k+' kcal</span><a href="#" onclick="delA('+i+');return false">borrar</a></li>').join('')}
+ const D=JSON.parse(localStorage.getItem('datos')||'{}');
 ['sexo','edad','alt','peso','def','act'].forEach(i=>{if(D[i])$(i).value=D[i];$(i).addEventListener('input',()=>{D[i]=$(i).value;localStorage.setItem('datos',JSON.stringify(D));calc()})});
-calc();
+calc(); 
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
