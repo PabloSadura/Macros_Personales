@@ -55,5 +55,9 @@ function parar(){clearInterval(tick);mostrar(0)}
 function alarma(){if(navigator.vibrate)navigator.vibrate([300,150,300]);try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),600)}catch(e){}}
 const _draw=draw;
 draw=function(){_draw();Object.keys(P).forEach((g,i)=>{const card=document.getElementById('w'+i).parentElement;const b=document.createElement('button');b.textContent='Descansar '+DESC[g]+' s';b.style.cssText='margin-top:6px;width:100%;background:#3a7bd5';b.onclick=()=>iniciar(DESC[g]);card.appendChild(b)})};
+const _guardar=guardar;
+guardar=function(){const h=JSON.parse(localStorage.getItem('historial')||'[]');const f=new Date().toISOString().slice(0,10);
+Object.keys(P).forEach((g,i)=>{const w=+document.getElementById('w'+i).value;if(w)h.push({f:f,g:g,e:semana[g],w:w})});
+localStorage.setItem('historial',JSON.stringify(h));_guardar()};
 draw();
 </script></body></html>
