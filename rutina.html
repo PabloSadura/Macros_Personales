@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rutina</title>
+<style>
+body{font-family:sans-serif;margin:0;padding:16px;background:#f4f6f5}
+h2{color:#1b7f5c}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px}
+input,button{padding:10px;font-size:16px;box-sizing:border-box}
+button{background:#1b7f5c;color:#fff;border:0;border-radius:8px;padding:10px 14px}
+.r{width:30%}.w{width:100%;margin:6px 0}small{color:#555}
+</style></head><body>
+<a href="index.html">Volver a macros</a>
+<h2>Rutina de la semana</h2>
+<button style="width:100%" onclick="sortearTodo()">Sortear rutina de la semana</button>
+<div id="lista" style="margin-top:12px"></div>
+<button style="width:100%" onclick="guardar()">Guardar sesión</button>
+<p id="msg"></p>
+<script>
+const P={
+'Pecho':['Press banca','Press inclinado con mancuernas','Aperturas en polea','Flexiones'],
+'Espalda':['Remo con barra','Jalón al pecho','Remo con mancuerna','Remo en polea'],
+'Hombros':['Press militar','Elevaciones laterales','Press Arnold','Pájaros'],
+'Bíceps':['Curl con barra','Curl martillo','Curl alterno','Curl predicador'],
+'Tríceps':['Extensión en polea','Press francés','Fondos','Patada de tríceps'],
+'Cuádriceps':['Sentadilla','Prensa','Zancadas','Sentadilla goblet'],
+'Femorales':['Peso muerto rumano','Curl femoral','Puente de glúteos','Buenos días']};
+let semana=JSON.parse(localStorage.getItem('semana')||'{}');
+let pesos=JSON.parse(localStorage.getItem('pesos')||'{}');
+const az=a=>a[Math.floor(Math.random()*a.length)];
+function sortear(g){let n;do{n=az(P[g])}while(n===semana[g]&&P[g].length>1);semana[g]=n;localStorage.setItem('semana',JSON.stringify(semana))}
+function sortearTodo(){Object.keys(P).forEach(sortear);draw()}
+function cambiar(g){sortear(g);draw()}
+function draw(){
+Object.keys(P).forEach(g=>{if(!semana[g])semana[g]=az(P[g])});
+localStorage.setItem('semana',JSON.stringify(semana));
+document.getElementById('lista').innerHTML=Object.keys(P).map((g,i)=>{
+const e=semana[g],w=pesos[e]||'';
+return '<div class="card"><small>'+g+'</small><br><b>'+e+'</b> <button onclick="cambiar(\''+g+'\')">Cambiar</button>'+
+'<input class="w" id="w'+i+'" type="number" step="0.5" placeholder="Peso kg" value="'+w+'">'+
+'<input class="r" id="a'+i+'" type="number" placeholder="Rep 1"> <input class="r" id="b'+i+'" type="number" placeholder="Rep 2"> <input class="r" id="c'+i+'" type="number" placeholder="Rep 3"></div>'}).join('')}
+function guardar(){let s=[];
+Object.keys(P).forEach((g,i)=>{const e=semana[g],w=+document.getElementById('w'+i).value;
+const r=['a','b','c'].map(x=>+document.getElementById(x+i).value);
+if(w){pesos[e]=w;if(r.every(x=>x>=12))s.push(e+': subí a '+(w+2.5)+' kg');pesos[e]=r.every(x=>x>=12)?w+2.5:w}});
+localStorage.setItem('pesos',JSON.stringify(pesos));
+document.getElementById('msg').innerHTML=s.length?'Para la próxima: '+s.join(' · '):'Guardado. Mismo peso la próxima vez.';draw()}
+draw();
+</script></body></html>
